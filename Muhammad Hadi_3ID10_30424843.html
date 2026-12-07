@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Produksi Nugget Ayam | Teknik Industri</title>
+<style>
+:root{--navy:#17344e;--blue:#397eae;--blue-soft:#eaf3f9;--ink:#263b4b;--muted:#748493;--line:#dfe7ed;--bg:#f3f6f9;--white:#fff;--orange:#df983b;--green:#36966d;--red:#c85f58;--shadow:0 5px 22px rgba(24,52,78,.055)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(125deg,#17344e 0%,#245b7e 100%);color:#fff;padding:25px clamp(16px,4vw,54px) 23px}
+.head-inner{max-width:1420px;margin:auto}.head-top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:850;color:#bcd4e6;text-transform:uppercase}
+.identity{font-size:11px;font-weight:750;color:#e2edf5;border:1px solid #6b8da6;border-radius:999px;padding:7px 12px;background:#ffffff10}
+h1{font-size:clamp(24px,3.5vw,36px);line-height:1.12;margin:15px 0 8px}
+header p{margin:0;color:#d5e4ef;font-size:13px;max-width:900px;line-height:1.6}
+.wrap{max-width:1420px;margin:auto;padding:22px clamp(12px,3vw,38px) 42px}
+.section-title{display:flex;align-items:center;gap:10px;margin:25px 2px 12px}.section-title .num{width:27px;height:27px;border-radius:9px;background:#dcebf5;color:#285f85;display:grid;place-items:center;font-size:12px;font-weight:900}
+.section-title h2{margin:0;font-size:17px;color:var(--navy)}.section-title p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.controls{padding:17px;display:grid;grid-template-columns:1fr 1fr 1.35fr auto;gap:15px;align-items:end}
+.field label{display:block;font-size:10px;font-weight:850;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.range-line{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px}
+.buttons{display:flex;gap:7px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:10px 13px;font-weight:800;font-size:12px;cursor:pointer;transition:.18s}
+button:hover{transform:translateY(-1px);filter:brightness(.98)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.primary{background:var(--blue);color:white}.pause{background:#fff1dc;color:#96601c}.reset{background:#fbeceb;color:#a9433d}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-top:13px}
+.metric{padding:14px 15px;position:relative;overflow:hidden}.metric:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#8ab6d2}
+.metric .k{font-size:9px;font-weight:850;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.metric .v{font-size:25px;font-weight:850;color:var(--navy);margin-top:5px;font-variant-numeric:tabular-nums}
+.metric .s{font-size:10px;color:var(--muted);margin-top:2px}
+.factory{padding:17px;overflow:hidden}
+.legend{display:flex;gap:13px;flex-wrap:wrap;margin-left:auto;font-size:10px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;align-items:stretch}
+.station{border:1px solid var(--line);border-radius:12px;padding:12px;min-height:145px;background:#fbfdff;position:relative;overflow:hidden}
+.station:after{content:"";position:absolute;right:0;top:0;width:4px;height:100%;background:#dce7ee}
+.station.active{border-color:#e6bd7a;background:#fffaf1}.station.active:after{background:var(--orange)}
+.station.done{border-color:#add8c3;background:#f6fbf8}.station.done:after{background:var(--green)}
+.station .top{display:flex;align-items:center;gap:9px}.ico{width:35px;height:35px;border-radius:10px;background:var(--blue-soft);display:grid;place-items:center;font-size:19px;flex:none}
+.station h3{font-size:10px;line-height:1.35;margin:0;color:var(--navy);letter-spacing:.025em}.station .time{font-size:9px;color:var(--muted);margin-top:4px}
+.station .desc{font-size:10px;color:var(--muted);margin:10px 0 8px;line-height:1.5;min-height:30px}
+.station .state{font-size:9px;font-weight:850;color:var(--muted)}
+.station.active .state{color:#a96a13}.station.done .state{color:var(--green)}
+.tokens{display:flex;gap:4px;flex-wrap:wrap;min-height:20px;margin-top:6px}
+.token{font-size:8px;font-weight:850;color:#654716;background:#ffedbc;border:1px solid #edce7c;border-radius:6px;padding:4px 5px;animation:pop .25s ease}
+.token.frying{background:#dff3e8;border-color:#a8d9bf;color:#216a4b}.token.final{background:#e8f1fb;border-color:#c1d8ee;color:#285b86}
+@keyframes pop{from{transform:scale(.75);opacity:.3}to{transform:scale(1);opacity:1}}
+.buffer{background:#fff9ed;border:1px dashed #e4bd75}.buffer .ico{background:#fff0d0}
+.fryers{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.fryer{min-height:125px}.fryer .ico{background:#e5f5eb}.fryer.third{display:none}.fryer.third.show{display:block}.fryers.three{grid-template-columns:repeat(3,1fr)}
+.progress-wrap{margin-top:17px;background:#edf2f6;border-radius:99px;height:8px;overflow:hidden}.progress{height:100%;width:0;background:linear-gradient(90deg,#3979ad,#53ae86);transition:width .2s}
+.progress-label{display:flex;justify-content:space-between;margin-top:7px;font-size:9px;color:var(--muted)}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}.subpanel{padding:16px}.subpanel h3{margin:0 0 11px;color:var(--navy);font-size:13px}
+.queue-list{display:flex;gap:6px;flex-wrap:wrap;min-height:32px}.queue-item{border:1px solid #e7c77f;background:#fff6df;border-radius:7px;padding:6px 8px;font-size:10px;font-weight:800;color:#805a19}
+.queue-empty{font-size:11px;color:#9aa7b1;padding:7px 0}
+.barrow{display:grid;grid-template-columns:95px 1fr 38px;gap:8px;align-items:center;margin:10px 0;font-size:10px;color:var(--muted)}
+.bar{height:8px;background:#edf1f4;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:20px;transition:width .2s}
+.note{margin-top:12px;padding:11px 13px;border-radius:10px;background:#eef5f9;border:1px solid #dce9f1;color:#536b7c;font-size:10px;line-height:1.6}
+.note strong{color:var(--navy)}.log{max-height:185px;overflow:auto;font-size:10px;color:var(--muted);line-height:1.65}.log div{border-bottom:1px solid #f0f3f5;padding:4px 0}
+footer{text-align:center;color:#8a99a5;font-size:10px;margin-top:23px}
+@media(max-width:1000px){.controls{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:repeat(3,1fr)}.flow{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.controls{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:1fr}.fryers,.fryers.three{grid-template-columns:1fr}.lower{grid-template-columns:1fr}.legend{margin:7px 0 0}.section-title{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <div class="head-top"><div class="eyebrow">MODEL DAN SIMULASI SISTEM • TEKNIK INDUSTRI</div><div class="identity">MUHAMMAD HADI &nbsp;|&nbsp; 3ID10 &nbsp;|&nbsp; 30424843</div></div>
+    <h1>🍗 Simulasi Sistem Produksi Nugget Ayam</h1>
+    <p>Simulasi interaktif aliran batch mulai dari persiapan dan pencetakan, coating, buffer WIP FIFO, penggorengan paralel, hingga pendinginan, pemeriksaan kualitas, dan pengemasan.</p>
+  </div>
+</header>
+<main class="wrap">
+  <div class="section-title"><span class="num">01</span><div><h2>Pengaturan simulasi</h2><p>Tentukan jumlah batch dan kondisi proses sebelum menjalankan simulasi.</p></div></div>
+  <section class="panel controls">
+    <div class="field"><label for="target">Jumlah produksi</label><select id="target"><option value="1">1 batch</option><option value="5" selected>5 batch</option><option value="10">10 batch</option><option value="20">20 batch</option></select></div>
+    <div class="field"><label for="speed">Kecepatan simulasi</label><div class="range-line"><span>Pelan</span><b id="speedLabel">5×</b><span>Cepat</span></div><input id="speed" type="range" min="1" max="20" value="5"></div>
+    <div class="field"><label>Mode penggorengan</label><div class="scenario"><label class="switch"><input type="checkbox" id="thirdLane"> Aktifkan jalur 3 (skenario perbaikan)</label></div></div>
+    <div class="buttons"><button class="primary" id="start">▶ Mulai simulasi</button><button class="pause" id="pause" disabled>Ⅱ Jeda</button><button class="reset" id="reset">↻ Ulangi</button></div>
+  </section>
+
+  <div class="section-title"><span class="num">02</span><div><h2>Ringkasan kinerja</h2><p>Indikator produksi diperbarui selama simulasi berjalan.</p></div></div>
+  <section class="metrics">
+    <div class="panel metric"><div class="k">Target produksi</div><div class="v" id="mTarget">5</div><div class="s">batch × 10 kg</div></div>
+    <div class="panel metric"><div class="k">Batch selesai</div><div class="v" id="mDone">0 / 5</div><div class="s">produk dikemas</div></div>
+    <div class="panel metric"><div class="k">Waktu simulasi</div><div class="v" id="mTime">00:00</div><div class="s">jam : menit</div></div>
+    <div class="panel metric"><div class="k">Antrean WIP</div><div class="v" id="mWip">0</div><div class="s">batch menunggu penggorengan</div></div>
+    <div class="panel metric"><div class="k">Utilitas penggorengan</div><div class="v" id="mUtil">0%</div><div class="s">aktual selama simulasi</div></div>
+  </section>
+
+  <div class="section-title"><span class="num">03</span><div><h2>Denah dan aliran proses produksi</h2><p>Batch bergerak otomatis mengikuti urutan proses dan ketersediaan stasiun.</p></div><div class="legend"><span><i class="dot" style="background:#e39a39"></i>Diproses</span><span><i class="dot" style="background:#32966c"></i>Selesai</span><span><i class="dot" style="background:#b9c4cc"></i>Menunggu</span></div></div>
+
+  <section class="panel factory">
+    <div class="flow">
+      <article class="station" id="stPrep"><div class="top"><div class="ico">🥩</div><div><h3>STASIUN 1 • PERSIAPAN & PENCETAKAN</h3><div class="time">2 menit / batch</div></div></div><div class="desc">Persiapan daging ayam, penggilingan, dan pencetakan adonan nugget.</div><div class="state" id="statePrep">⚪ Menunggu</div><div class="tokens" id="tokensPrep"></div></article>
+      <article class="station" id="stCoat"><div class="top"><div class="ico">🌾</div><div><h3>STASIUN 2 • COATING</h3><div class="time">2 menit / batch</div></div></div><div class="desc">Pelapisan adonan dengan tepung basah dan tepung roti.</div><div class="state" id="stateCoat">⚪ Menunggu</div><div class="tokens" id="tokensCoat"></div></article>
+      <article class="station buffer" id="stWip"><div class="top"><div class="ico">⏳</div><div><h3>BUFFER WIP • FIFO</h3><div class="time">Antrean sebelum penggorengan</div></div></div><div class="desc">Batch menunggu sesuai urutan kedatangan ketika semua jalur penggorengan sibuk.</div><div class="state" id="stateWip">⚪ Antrean kosong</div><div class="tokens" id="tokensWip"></div></article>
+      <article class="station" id="stFinal"><div class="top"><div class="ico">📦</div><div><h3>STASIUN AKHIR • QC & PENGEMASAN</h3><div class="time">2 menit / batch (gabungan)</div></div></div><div class="desc">Pendinginan, pemeriksaan kualitas, dan pengemasan produk nugget.</div><div class="state" id="stateFinal">⚪ Menunggu</div><div class="tokens" id="tokensFinal"></div></article>
+      <div class="fryers" id="fryers">
+        <article class="station fryer" id="stFry1"><div class="top"><div class="ico">🍳</div><div><h3>STASIUN 3A • PENGGORENGAN 1</h3><div class="time">3 menit / batch</div></div></div><div class="desc">Jalur penggorengan pertama.</div><div class="state" id="stateFry1">⚪ Kosong</div><div class="tokens" id="tokensFry1"></div></article>
+        <article class="station fryer" id="stFry2"><div class="top"><div class="ico">🍳</div><div><h3>STASIUN 3B • PENGGORENGAN 2</h3><div class="time">3 menit / batch</div></div></div><div class="desc">Jalur penggorengan kedua yang bekerja paralel.</div><div class="state" id="stateFry2">⚪ Kosong</div><div class="tokens" id="tokensFry2"></div></article>
+        <article class="station fryer third" id="stFry3"><div class="top"><div class="ico">🍳</div><div><h3>STASIUN 3C • PENGGORENGAN 3</h3><div class="time">3 menit / batch</div></div></div><div class="desc">Jalur cadangan untuk skenario perbaikan.</div><div class="state" id="stateFry3">⚪ Kosong</div><div class="tokens" id="tokensFry3"></div></article>
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+    <div class="progress-label"><span id="progressText">Status: siap dimulai</span><span id="progressPct">0%</span></div>
+  </section>
+
+  <div class="section-title"><span class="num">04</span><div><h2>Monitoring antrean dan aktivitas</h2><p>Pantau urutan FIFO, utilisasi mesin, serta riwayat kejadian simulasi.</p></div></div>
+  <section class="lower">
+    <div class="panel subpanel">
+      <h3>📋 Antrean WIP (FIFO)</h3>
+      <div class="queue-list" id="queueList"><span class="queue-empty">Belum ada batch yang menunggu.</span></div>
+      <div class="note"><strong>Aturan FIFO:</strong> batch yang lebih dahulu masuk ke buffer akan lebih dahulu dialirkan ke mesin penggorengan yang tersedia. Jika satu jalur kosong, batch terdepan dialihkan ke jalur tersebut.</div>
+      <h3 style="margin-top:18px">Kinerja jalur penggorengan</h3>
+      <div class="barrow"><span>Jalur 1</span><div class="bar"><i id="bar1"></i></div><b id="util1">0%</b></div>
+      <div class="barrow"><span>Jalur 2</span><div class="bar"><i id="bar2"></i></div><b id="util2">0%</b></div>
+      <div class="barrow" id="row3" style="display:none"><span>Jalur 3</span><div class="bar"><i id="bar3"></i></div><b id="util3">0%</b></div>
+    </div>
+    <div class="panel subpanel">
+      <h3>🧾 Catatan aktivitas simulasi</h3>
+      <div class="log" id="log"><div>Simulasi siap. Tekan “Mulai simulasi” untuk memulai aliran batch.</div></div>
+      <div class="note"><strong>Parameter laporan:</strong> kedatangan 10 batch/jam (interval rata-rata 6 menit), ukuran batch 10 kg, waktu proses 2 + 2 + 3 + 2 = 9 menit. Waktu proses akhir 2 menit merupakan gabungan pendinginan, QC, dan pengemasan.</div>
+    </div>
+  </section>
+  <div class="section-title"><span class="num">05</span><div><h2>Catatan model dan asumsi</h2><p>Penjelasan parameter dan interpretasi hasil simulasi.</p></div></div>
+  <div class="note"><strong>Catatan perhitungan:</strong> laporan UTS mencantumkan kapasitas teoritis 13,33 batch/jam dan utilitas 75% dengan menggunakan Ts = 9 menit pada perhitungan kapasitas per jalur. Mesin simulasi ini menjalankan tahap penggorengan sesuai durasi tahapnya, yaitu 3 menit/batch, sehingga utilitas aktual yang tampil dihitung dari waktu sibuk penggorengan selama simulasi. Kedua angka tersebut memiliki dasar perhitungan berbeda dan tidak disamakan.</div>
+  <footer>SIMULASI PEMBELAJARAN • MUHAMMAD HADI • 3ID10 • 30424843</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let batches=[], queues={prep:[],coat:[],wip:[],final:[]}, fryBusy=[null,null,null], completed=0, simTime=0, lastWall=0, raf=null, running=false, started=false, target=5, speed=5, arrivalAt=0, nextId=1, fryerBusyTotal=[0,0,0], lastUtilUpdate=0, waitSum=0, waitCount=0, events=[];
+const DUR={prep:2,coat:2,fry:3,final:2};
+const stageNames={prep:"Persiapan & pencetakan",coat:"Coating",fry:"Penggorengan",final:"Pendinginan, QC & pengemasan"};
+function log(msg){events.unshift(`<div><b>${clock(simTime)}</b> — ${msg}</div>`);events=events.slice(0,24);$("log").innerHTML=events.join("")}
+function clock(m){let h=Math.floor(m/60),mm=Math.floor(m%60);return String(h).padStart(2,"0")+":"+String(mm).padStart(2,"0")}
+function reset(){
+  if(raf)cancelAnimationFrame(raf);raf=null;running=false;started=false;batches=[];queues={prep:[],coat:[],wip:[],final:[]};fryBusy=[null,null,null];completed=0;simTime=0;lastWall=0;arrivalAt=0;nextId=1;fryerBusyTotal=[0,0,0];lastUtilUpdate=0;waitSum=0;waitCount=0;events=[];
+  target=+$("target").value;speed=+$("speed").value;
+  $("start").disabled=false;$("pause").disabled=true;$("pause").textContent="Ⅱ Jeda";
+  log("Simulasi diatur ulang. Siap dimulai.");render();
+}
+function makeBatch(){let b={id:nextId++,stage:"queuedPrep",remaining:DUR.prep,waitStart:null,wait:0,done:false};batches.push(b);queues.prep.push(b);log(`Batch ${b.id} (10 kg) masuk ke persiapan dan pencetakan.`)}
+function begin(){if(running)return;if(!started){target=+$("target").value;speed=+$("speed").value;started=true;arrivalAt=0;makeBatch();}running=true;lastWall=performance.now();$("start").disabled=true;$("pause").disabled=false;$("pause").textContent="Ⅱ Jeda";loop()}
+function pause(){if(!running)return;running=false;if(raf)cancelAnimationFrame(raf);raf=null;$("pause").textContent="▶ Lanjut";$("start").disabled=true;log("Simulasi dijeda.");render()}
+function resetOrFinish(){running=false;if(raf)cancelAnimationFrame(raf);raf=null;$("start").disabled=true;$("pause").disabled=true;$("progressText").textContent="Simulasi selesai";$("progressPct").textContent="100%";$("progress").style.width="100%";log("Seluruh batch selesai diproses dan dikemas.");render()}
+function moveFromQueue(key,b){let q=queues[key],i=q.indexOf(b);if(i>=0)q.splice(i,1)}
+function startService(key,b){moveFromQueue(key,b);b.stage=key;b.remaining=DUR[key];}
+function dispatch(){
+  // Single-server preparation and coating and final stage, FIFO.
+  if(!batches.some(b=>b.stage==="prep")&&queues.prep.length)startService("prep",queues.prep[0]);
+  if(!batches.some(b=>b.stage==="coat")&&queues.coat.length)startService("coat",queues.coat[0]);
+  if(!batches.some(b=>b.stage==="final")&&queues.final.length)startService("final",queues.final[0]);
+  // Parallel fryer resources; FIFO from WIP queue.
+  const laneCount=$("thirdLane").checked?3:2;
+  for(let i=0;i<laneCount;i++){
+    if(!fryBusy[i]&&queues.wip.length){
+      let b=queues.wip[0];queues.wip.shift();b.stage="fry"+i;b.remaining=DUR.fry;
+      if(b.waitStart!==null){b.wait=simTime-b.waitStart;waitSum+=b.wait;waitCount++;}
+      fryBusy[i]=b;log(`Batch ${b.id} masuk ke penggorengan jalur ${i+1}.`);
+    }
+  }
+}
+function complete(b){
+  if(b.stage==="prep"){b.stage="queuedCoat";queues.coat.push(b);log(`Batch ${b.id} selesai dicetak dan masuk antrean coating.`)}
+  else if(b.stage==="coat"){b.stage="queuedWip";b.waitStart=simTime;queues.wip.push(b);log(`Batch ${b.id} selesai coating dan masuk buffer WIP.`)}
+  else if(b.stage.startsWith("fry")){
+    let idx=+b.stage.slice(3);fryBusy[idx]=null;b.stage="queuedFinal";queues.final.push(b);log(`Batch ${b.id} selesai digoreng dan menuju pendinginan, QC, serta pengemasan.`)
+  }else if(b.stage==="final"){b.stage="done";b.done=true;completed++;log(`Batch ${b.id} lolos QC dan selesai dikemas.`)}
+}
+function step(dt){
+  const old=simTime;simTime+=dt;
+  // arrival every 6 simulated minutes, first batch at time 0
+  while(nextId<=target && simTime>=arrivalAt+6-1e-9){
+    arrivalAt+=6;makeBatch();
+  }
+  // advance active resources
+  for(const b of [...batches]){
+    if(["prep","coat","final"].includes(b.stage)){
+      b.remaining-=dt;if(b.remaining<=1e-8)complete(b);
+    }else if(b.stage.startsWith("fry")){
+      const idx=+b.stage.slice(3);fryerBusyTotal[idx]+=dt;b.remaining-=dt;if(b.remaining<=1e-8)complete(b);
+    }
+  }
+  dispatch();
+  if(completed>=target){resetOrFinish();return}
+  render();
+}
+function loop(){
+  if(!running)return;
+  const now=performance.now(),dtReal=Math.min((now-lastWall)/1000,.12);lastWall=now;
+  step(dtReal*speed);if(running)raf=requestAnimationFrame(loop);
+}
+function tokensFor(stage){return batches.filter(b=>b.stage===stage)}
+function tokenHTML(arr,cls=""){return arr.map(b=>`<span class="token ${cls}">🍗 B${String(b.id).padStart(2,"0")}</span>`).join("")}
+function setStation(id,stateId,arr,status,cls=""){
+  $(id).classList.toggle("active",status==="active");$(id).classList.toggle("done",status==="done");
+  $(stateId).textContent=status==="active"?"🟠 Sedang diproses":status==="done"?"🟢 Batch selesai":status==="queue"?"🟡 Menunggu antrean":"⚪ Menunggu";
+  $(id.replace("st","tokens")).innerHTML=tokenHTML(arr,cls);
+}
+function render(){
+  const targetNow=+$("target").value,third=$("thirdLane").checked;
+  $("mTarget").textContent=targetNow;$("mDone").textContent=completed+" / "+targetNow;$("mTime").textContent=clock(simTime);
+  $("mWip").textContent=queues.wip.length;
+  let totalFry=third?3:2,util=simTime>0?Math.min(100,100*fryerBusyTotal.slice(0,totalFry).reduce((a,b)=>a+b,0)/(simTime*totalFry)):0;
+  $("mUtil").textContent=Math.round(util)+"%";
+  const prep=tokensFor("prep"),coat=tokensFor("coat"),final=tokensFor("final");
+  setStation("stPrep","statePrep",prep,prep.length?"active":"idle");
+  setStation("stCoat","stateCoat",coat,coat.length?"active":queues.coat.length?"queue":"idle");
+  $("stateWip").textContent=queues.wip.length?`🟡 ${queues.wip.length} batch menunggu`:"⚪ Antrean kosong";
+  $("tokensWip").innerHTML=tokenHTML(queues.wip);
+  setStation("stFinal","stateFinal",final,final.length?"active":queues.final.length?"queue":"idle","final");
+  for(let i=0;i<3;i++){
+    const active=fryBusy[i];$("stFry"+(i+1)).classList.toggle("active",!!active);
+    $("stateFry"+(i+1)).textContent=active?`🟠 Batch ${active.id} sedang digoreng`:"⚪ Kosong";
+    $("tokensFry"+(i+1)).innerHTML=active?tokenHTML([active],"frying"):"";
+    const u=simTime>0?Math.min(100,100*fryerBusyTotal[i]/simTime):0;
+    $("bar"+(i+1)).style.width=u+"%";$("util"+(i+1)).textContent=Math.round(u)+"%";
+  }
+  $("stFry3").classList.toggle("show",third);$("row3").style.display=third?"grid":"none";$("fryers").classList.toggle("three",third);
+  $("queueList").innerHTML=queues.wip.length?queues.wip.map((b,i)=>`<span class="queue-item">${i===0?"① ":""}Batch ${b.id}${i===0?" • berikutnya":""}</span>`).join(""):'<span class="queue-empty">Belum ada batch yang menunggu.</span>';
+  let pct=Math.round(completed/targetNow*100);$("progress").style.width=pct+"%";$("progressPct").textContent=pct+"%";
+  $("progressText").textContent=!started?"Status: siap dimulai":running?"Status: simulasi berjalan":completed>=targetNow?"Status: selesai":"Status: dijeda";
+  $("speedLabel").textContent=$("speed").value+"×";
+}
+$("start").addEventListener("click",begin);$("pause").addEventListener("click",()=>running?pause():begin());$("reset").addEventListener("click",reset);
+$("target").addEventListener("change",()=>{if(!started)reset();});$("speed").addEventListener("input",()=>{speed=+$("speed").value;$("speedLabel").textContent=speed+"×"});
+$("thirdLane").addEventListener("change",()=>{if(!started){render();return;}log($("thirdLane").checked?"Jalur penggorengan ketiga diaktifkan untuk skenario perbaikan.":"Kembali ke dua jalur penggorengan.");dispatch();render()});
+reset();
+</script>
+</body></html>
